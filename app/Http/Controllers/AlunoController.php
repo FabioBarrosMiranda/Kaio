@@ -2,61 +2,58 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Aluno;
 use Illuminate\Http\Request;
-use Illuminate\Models\Aluno;
 
 class AlunoController extends Controller
 {
     public function index()
     {
-        $aluno = Aluno::orderByDesc('id')->get();
-        return view ('aluno.index', compact('aluno'));
+        $alunos = Aluno::orderByDesc('id')->get();
+        return view('alunos.index', compact('alunos'));
     }
 
     public function create()
     {
-        return view('aluno.create');
+        return view('alunos.create');
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
             'nome' => ['required', 'string', 'min:3'],
-            'email'=> ['required', 'email', 'unique:aluno'],  
+            'email'=> ['required', 'email', 'unique:alunos,email'],
             'data_nascimento' => ['required', 'date']
         ]);
 
-        Aluno::create([
-            'nome' => $validated['nome'],
-            'email'=> $validated['email'],
-            'data_nascimento'=> $validated['data_nascimento']
-        ]);
-        
-        return redirect()->route('aluno.index');
+        Aluno::create($validated);
+
+        return redirect()->route('alunos.index')
+                         ->with('success', 'Aluno cadastrado com sucesso!');
     }
 
-    public function edit(string $id)
+    public function edit(Aluno $aluno)
     {
-        $validated = $request->validated([
+        return view('alunos.edit', compact('aluno'));
+    }
+
+    public function update(Request $request, Aluno $aluno)
+    {
+        $validated = $request->validate([
             'nome' => ['required', 'string', 'min:3'],
-            'email'=> ['required', 'email', 'unique:aluno'],  
+            'email' => ['required', 'email', 'unique:alunos,email,' . $aluno->id],
             'data_nascimento' => ['required', 'date']
         ]);
+
+        $aluno->update($validated);
+
+        return redirect()->route('alunos.index')->with('success', 'Aluno atualizado com sucesso!');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(Aluno $aluno)
     {
-        //
-    }
+        $aluno->delete();
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return redirect()->route('alunos.index')->with('success', 'Aluno excluído com sucesso!');
     }
 }
